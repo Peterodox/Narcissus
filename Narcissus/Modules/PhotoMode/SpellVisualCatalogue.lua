@@ -2,6 +2,8 @@
 --Project Page: https://wow.curseforge.com/projects/narcissus/files
 --twitter @Peterodox
 
+local _, addon = ...
+
 NarciSpellVisualUtil = {};
 
 local NEW = "|cfff2f2f2";
@@ -1222,4 +1224,11 @@ function NarciSpellVisualUtil:GetPack(index)
     else
         return Pack0, "Standard"
     end
+end
+
+-- Forever: None of the entries (except for Vomit :O) exists, and it's not economical to update them.
+-- So we will remove all presets and only show "Favorites".
+function NarciSpellVisualUtil.IsCatalogueEmpty()
+    if addon.IS_FOREVER then return true; end
+    return false;
 end

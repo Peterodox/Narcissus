@@ -972,6 +972,7 @@
 							<OnClick method="OnClick"/>
 							<OnEnter method="OnEnter"/>
 							<OnLeave method="OnLeave"/>
+							<OnShow method="OnShow"/>
 						</Scripts>
 					</Button>
 

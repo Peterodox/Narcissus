@@ -1243,7 +1243,15 @@ local function UpdateCategoryButtons()
     end
     local button;
     local buttons = frame.CategoryButtons;
-    local totalPresets = #SpellVisualList + 1;  --The last one is reserved for My Favorites
+
+    local visualList;
+    if NarciSpellVisualUtil.IsCatalogueEmpty() then
+        visualList = {};
+    else
+        visualList = SpellVisualList;
+    end
+
+    local totalPresets = #visualList + 1;  --The last one is reserved for My Favorites
     for i = 1, totalPresets do
         button = buttons[i];
         if not button then
@@ -1262,8 +1270,8 @@ local function UpdateCategoryButtons()
             button:SetScript("OnClick", GoToMyFavorites);
             FavUtil:SetMyCategoryButton(button);
         else
-            button:SetText(SpellVisualList[i]["name"]);
-            button.Count:SetText( CountLength( SpellVisualList[i] ) );
+            button:SetText(visualList[i]["name"]);
+            button.Count:SetText( CountLength( visualList[i] ) );
             button:SetScript("OnClick", CategoryButton_OnClick);
         end
         button:Show();
@@ -1974,7 +1982,6 @@ function NarciSpellVisualBrowserPreviewFrameMixin:OnClick()
         packID = 1;
     end
     self.packName = NarciSpellVisualUtil:SelectPack(packID);
-    --]]
 end
 
 function NarciSpellVisualBrowserPreviewFrameMixin:ResetCover()
@@ -1996,7 +2003,12 @@ function NarciSpellVisualBrowserPreviewFrameMixin:OnLeave()
     NarciTooltip:HideTooltip();
 end
 
-
+function NarciSpellVisualBrowserPreviewFrameMixin:OnShow()
+    self:SetScript("OnShow", nil);
+    if NarciSpellVisualUtil.IsCatalogueEmpty() then
+        self:Disable();
+    end
+end
 
 
 NarciSpellVisualSearchBoxMixin = CreateFromMixins(NarciSearchBoxSharedMixin);
