@@ -26,6 +26,7 @@ local unpack = unpack;
     INVSLOT_TABARD		= 19;
 --]]
 
+---@type NarciEnchantData
 local enchantData = {
     --[slotID] = { {spellID, itemID, enchantID, [requirementID]} }     --requirementID: 1(Bladed), 2(Blunt), 3(Hunter Ranged Weapon)
     --Shadowlands and on
@@ -33,11 +34,11 @@ local enchantData = {
 
     [16] = {    --Weapon
         -- MID
-        {1224328, 237371, 7905, 2},    --T2 Refulgent Whetstone
-        {1224331, 237370, 7906, 2},    --T1 Refulgent Whetstone
+        {1224328, 237371, 7905, 1},    --T2 Refulgent Whetstone
+        {1224331, 237370, 7906, 1},    --T1 Refulgent Whetstone
 
-        {1224333, 237369, 7908, 1},    --T2 Refulgent Weightstone
-        {1224332, 237367, 7907, 1},    --T1 Refulgent Weightstone
+        {1224333, 237369, 7908, 2},    --T2 Refulgent Weightstone
+        {1224332, 237367, 7907, 2},    --T1 Refulgent Weightstone
 
         {1237006, 243734, 8052},    --T2 Thalassian Phoenix Oil
         {1237008, 243733, 8051},    --T1 Thalassian Phoenix Oil
@@ -68,20 +69,44 @@ local enchantData = {
         {451925, 224109, 7501},        --T2 Oil of Beledar's Grace
         {451926, 224108, 7500},        --T1 Oil of Beledar's Grace
 
-        {458934, 222504, 7545, 2},     --T3 Ironclaw Whetstone (Bladed)
-        {458933, 222503, 7544, 2},     --T2 Ironclaw Whetstone
-        {458932, 222502, 7543, 2},     --T1 Ironclaw Whetstone
+        {458934, 222504, 7545, 1},     --T3 Ironclaw Whetstone (Bladed)
+        {458933, 222503, 7544, 1},     --T2 Ironclaw Whetstone
+        {458932, 222502, 7543, 1},     --T1 Ironclaw Whetstone
 
-        {458937, 222510, 7551, 1},     --T3 Ironclaw Weightstone (Blunt)
-        {458936, 222509, 7550, 1},     --T3 Ironclaw Weightstone
-        {458935, 222508, 7549, 1},     --T3 Ironclaw Weightstone
+        {458937, 222510, 7551, 2},     --T3 Ironclaw Weightstone (Blunt)
+        {458936, 222509, 7550, 2},     --T3 Ironclaw Weightstone
+        {458935, 222508, 7549, 2},     --T3 Ironclaw Weightstone
 
         {444755, 220156, 7467},        --Bubbling Wax (Rogue)
     },
 };
 
 if addon.IS_FOREVER then
-    enchantData = {};
+    ---@type NarciEnchantData
+    enchantData = {
+        [16] = {
+            -- Sharpening Stones
+            {22756, 18262, 2506},   -- Elemental Sharpening Stone
+            {16138, 12404, 1643, 1},    -- Dense Sharpening Stone
+            {16622, 12643, 1703, 2},    -- Dense Weightstone
+            {9900, 7964, 483, 1},       -- Solid Sharpening Stone
+            {9903, 7965, 484, 2},       -- Solid Weightstone
+            {2830, 2871, 14, 1},        -- Heavy Sharpening Stone
+            {3114, 3241, 21, 2},        -- Heavy Weightstone
+            {2828, 2862, 40, 1},        -- Rough Sharpening Stone
+            {3112, 3239, 19, 2},        -- Rough Weightstone
+
+            -- Oil
+            {25123, 20748, 2629},   -- Brilliant Mana Oil
+            {25122, 20749, 2628},   -- Brilliant Wizard Oil
+            {25121, 20750, 2627},   -- Wizard Oil (No Mana Oil?)
+            {25120, 20747, 2625},   -- Lesser Mana Oil
+            {25119, 20746, 2626},   -- Lesser Wizard Oil
+            {25118, 20745, 2624},   -- Minor Mana Oil
+            {25117, 20744, 2623},   -- Minor Wizard Oil
+            {3594, 3824, 25},       -- Shadow Oil
+        },
+    };
 end
 
 local DataProvider = {};

@@ -487,7 +487,7 @@ function NarciEquipmentEnchantButtonMixin:SetEnchantData(spellID, itemID, enchan
     if spellID then
         self:SetUsed(enchantID == InUseIDs.enchantID);
         self:SetItemCount(itemID);
-        self.Icon:SetTexture(iconFileID or 463531);
+        self.Icon:SetTexture(iconFileID or GetItemIcon(itemID) or 463531);
         self.Text2:SetTextColor(0.5, 0.5, 0.5);
         local name = GetSpellInfo(spellID);
         local enchantText = GetEnchantText(enchantID);

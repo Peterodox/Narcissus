@@ -20,7 +20,6 @@ local gsub = string.gsub;
 local match = string.match;
 local find = string.find;
 local format = string.format;
-local split = string.split;
 local tonumber = tonumber;
 local type = type;
 local select = select;
@@ -40,7 +39,7 @@ local GetItemInfoInstant = C_Item.GetItemInfoInstant;
 local GetItemGem = C_Item.GetItemGem;
 local GetItemStats = C_Item.GetItemStats;
 local GetInventoryItemLink = GetInventoryItemLink;
-local StripHyperlinks = C_StringUtil and C_StringUtil.StripHyperlinks or StripHyperlinks;
+local StripHyperlinks = C_StringUtil.StripHyperlinks;
 local GetSpellInfo = addon.TransitionAPI.GetSpellInfo;
 
 local function IsArtifactRelic(item)
@@ -529,81 +528,21 @@ NarciAPI.GetItemTooltipTextByLine = GetItemTooltipTextByLine;
 
 local ITEM_ENCHANT_FORMAT = gsub(ENCHANTED_TOOLTIP_LINE, "%%s", "(.+)");
 
-local function GetItemEnchantText(itemLink, colorized)
-    if not itemLink then return; end
-
-    local tooltipData = GetInfoByHyperlink(itemLink);
-    if not tooltipData then return end;
-
-    local lines = tooltipData.lines;
-    local numLines = #lines;
-
-    if numLines < 5 then return end;
-
-    local lineText;
-    local enchantText;
-    local enchantFormat = ITEM_ENCHANT_FORMAT;
-
-    for i = 5, numLines do
-        if lines[i][4] and lines[i][4].field == "enchantID" then
-            lineText = GetLineText(lines, i);
-            if lineText then
-                enchantText = match(lineText, enchantFormat);
-                if enchantText then
-                    enchantText = strtrim(enchantText);
-                    if enchantText ~= "" then
-                        if colorized then
-                            enchantText = "|cff5fbd6b"..enchantText.."|r";
-                        end
-                        enchantText = ReformatCraftingQualityText(enchantText);
-                        return enchantText
-                    end
-                end
-            end
-            return
-        else
-            return
-        end
-    end
+-- We could traverse the tooltipInfo table to match "TooltipDataLineType.ItemEnchantmentPermanent" but that would be expensive.
+-- So we choose this less resilient approach
+local ENCHANT_TEXT_LINE_INDEX = 8;
+if addon.IS_FOREVER then
+    ENCHANT_TEXT_LINE_INDEX = 5;
 end
 
-local function GetEnchantTextByEnchantID(enchantID)
+local function GetEnchantTextByEnchantID(enchantID, colorized, addTierTextToRight)
     if enchantID then
         --local itemLink = "item:2092:"..enchantID;
         --return GetItemEnchantText(itemLink, false);
         local tooltipData = GetInfoByHyperlink("item:2092:"..enchantID);
-        if not tooltipData then return nil, true end;
+        if not tooltipData then return; end
 
-        local enchantText = GetLineText(tooltipData.lines, 8);  --DF:Moved to line #8
-        if enchantText and enchantText ~= "" then
-            --remove "Enchanted:"
-            local effect = match(enchantText, ITEM_ENCHANT_FORMAT);
-            if not effect then
-                effect = enchantText;
-            end
-
-            effect = ReformatCraftingQualityText(effect);
-            return effect, true
-        else
-            return nil, true
-        end
-    end
-end
-
-NarciAPI.GetItemEnchantText = GetItemEnchantText;
-NarciAPI.GetEnchantTextByEnchantID = GetEnchantTextByEnchantID;
-
-
-local function GetEnchantTextByItemLink(itemLink, colorized, isRight)
-    if not itemLink then return end;
-
-    local enchantID = match(itemLink, "item:%d+:(%d+):");
-
-    if enchantID and enchantID ~= "" then
-        local tooltipData = GetInfoByHyperlink("item:2092:"..enchantID);
-        if not tooltipData then return nil, true end;
-
-        local enchantText = GetLineText(tooltipData.lines, 8);
+        local enchantText = GetLineText(tooltipData.lines, ENCHANT_TEXT_LINE_INDEX);  --DF:Moved to line #8
         if enchantText and enchantText ~= "" then
             --remove "Enchanted:"
             local effect = match(enchantText, ITEM_ENCHANT_FORMAT);
@@ -613,14 +552,27 @@ local function GetEnchantTextByItemLink(itemLink, colorized, isRight)
             if colorized then
                 effect = "|cff5fbd6b"..effect.."|r";
             end
-            effect = ReformatCraftingQualityText(effect, isRight);
-            return effect, true
-        else
-            return nil, true
+            effect = ReformatCraftingQualityText(effect, addTierTextToRight);
+            return effect;
         end
     end
 end
+NarciAPI.GetEnchantTextByEnchantID = GetEnchantTextByEnchantID;
 
+---@return string? formattedEnchantText
+---@return boolean hasEnchant
+local function GetEnchantTextByItemLink(itemLink, colorized, addTierTextToRight)
+    if not itemLink then return nil, false end;
+
+    local enchantID = match(itemLink, "item:%d+:(%d+):");
+
+    if enchantID and enchantID ~= "" then
+        local enchantText = GetEnchantTextByEnchantID(enchantID, colorized, addTierTextToRight);
+        return enchantText, true;
+    end
+
+    return nil, false;
+end
 NarciAPI.GetEnchantTextByItemLink = GetEnchantTextByItemLink;
 
 
