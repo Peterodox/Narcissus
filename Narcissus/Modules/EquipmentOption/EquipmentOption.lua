@@ -197,11 +197,11 @@ function DelayedUpdate:Start()
     self.f:SetScript("OnUpdate", self.callback);
 end
 
-local buttonData = {
-    {1, 1030900, AUCTION_HOUSE_FILTER_CATEGORY_EQUIPMENT, },
-    {2, 136244, ENCHANTS, SPELL_FAILED_CANT_BE_ENCHANTED},
-    {3, 134071, AUCTION_CATEGORY_GEMS, L["No Socket"]},
-    {4, 413594, L["Temp Enchant"], },
+local CategoryData = {
+    {"equipment", 1030900, AUCTION_HOUSE_FILTER_CATEGORY_EQUIPMENT, },
+    {"enchant", 136244, ENCHANTS, SPELL_FAILED_CANT_BE_ENCHANTED},
+    {"gem", 134071, AUCTION_CATEGORY_GEMS, L["No Socket"]},
+    {"tempenchant", 413594, L["Temp Enchant"], },
 };
 
 
@@ -474,18 +474,14 @@ function NarciEquipmentOptionMixin:SetFromSlotButton(slotButton, returnHome)
     SharedBlackScreen:TryShow();
     SharedBlackScreen:RaiseFrameLevel(slotButton);
 
-    if validForEnchant then
-        self.meunButtons[2]:Enable();
-    else
-        self.meunButtons[2]:Disable();
-    end
+    self:EnableMenuButtonByType("enchant", validForEnchant);
 
     local numSocket, socketIsDiverse, lastType = NarciAPI.DoesItemHaveSockets(self.itemLink);
     if numSocket and numSocket > 0 and PositionGemOverlay(slotButton) then
-        self.meunButtons[3]:Enable();
+        self:EnableMenuButtonByType("gem", true);
         GemDataProvider:SetSubsetBySocketName(lastType);
     else
-        self.meunButtons[3]:Disable();
+        self:EnableMenuButtonByType("gem", false);
     end
 
     --Calculate available gears
@@ -614,17 +610,19 @@ function NarciEquipmentOptionMixin:Init()
     self.ItemList.NoItemText:SetText(L["No Item Alert"]);
     local button;
     self.meunButtons = {};
-    for i = 1, #buttonData do
+    self.typeXMenuButton = {};
+    for i = 1, #CategoryData do
         button = CreateFrame("Button", nil, self.Menu, "NarciEquipmentOptionButtonTemplate");
         button:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -48 * (i - 1));
-        button.type = buttonData[i][1];
-        button.Icon:SetTexture(buttonData[i][2]);
-        button.buttonName = buttonData[i][3];
+        button.type = CategoryData[i][1];
+        button.Icon:SetTexture(CategoryData[i][2]);
+        button.buttonName = CategoryData[i][3];
         button:SetButtonText(button.buttonName);
-        button.disabledText = buttonData[i][4];
+        button.disabledText = CategoryData[i][4];
         self.meunButtons[i] = button;
+        self.typeXMenuButton[button.type] = button;
 
-        if button.type == 4 then
+        if button.type == "tempenchant" then
             local tempEnchantFrame = CreateFrame("Frame", nil, button, "NarciSimpleTempEnchantIndicatorTemplate");
             tempEnchantFrame:SetSize(12, 12);
             button.TempEnchantIndicator = tempEnchantFrame;
@@ -660,6 +658,12 @@ function NarciEquipmentOptionMixin:Init()
     self.ItemList.ActionBlocker.ErrorMsg:SetText(L["Combat Error"]);
 end
 
+function NarciEquipmentOptionMixin:EnableMenuButtonByType(type, enabled)
+    if self.typeXMenuButton and self.typeXMenuButton[type] then
+        self.typeXMenuButton[type]:SetEnabled(enabled);
+    end
+end
+
 function NarciEquipmentOptionMixin:ShowMenu()
     animFrame:In();
     self.isHome = true;
@@ -667,28 +671,35 @@ function NarciEquipmentOptionMixin:ShowMenu()
     self.ItemList:Hide();
     self:StopAnimating();
     self:ToggleActionBlocker(false);
-    local numButtons;
+
+    local tempEnchantButton = self.typeXMenuButton.tempenchant;
+
     if validSlotForTempEnchants[self.slotID] then
-        numButtons = 4;
-        local button4 = self.meunButtons[4];
-        button4:Show();
-        local hasTempEnchant = button4.TempEnchantIndicator:SetInventoryItem(self.slotID);
+        tempEnchantButton:Show();
+        local hasTempEnchant = tempEnchantButton.TempEnchantIndicator:SetInventoryItem(self.slotID);
         if hasTempEnchant then
-            button4:SetButtonText(button4.buttonName, " ");
-            button4.TempEnchantIndicator:Show();
+            tempEnchantButton:SetButtonText(tempEnchantButton.buttonName, " ");
+            tempEnchantButton.TempEnchantIndicator:Show();
         else
-            button4:SetButtonText(button4.buttonName);
-            button4.TempEnchantIndicator:Hide();
+            tempEnchantButton:SetButtonText(tempEnchantButton.buttonName);
+            tempEnchantButton.TempEnchantIndicator:Hide();
         end
     else
-        numButtons = 3;
-        self.meunButtons[4]:Hide();
+        tempEnchantButton:Hide();
     end
-    self:AnimateSize(240, numButtons*BUTTON_HEIGHT, 0.25);
+
+    local numButtons = self:GetNumActiveButtons();
+    self:AnimateSize(240, numButtons * BUTTON_HEIGHT, 0.25);
 end
 
 function NarciEquipmentOptionMixin:GetNumActiveButtons()
-    return (self.meunButtons[4]:IsShown() and 4) or 3
+    local total = 0;
+    for _, button in pairs(self.meunButtons) do
+        if button:IsShown() then
+            total = total + 1;
+        end
+    end
+    return total;
 end
 
 function NarciEquipmentOptionMixin:ShowEquipment()
@@ -875,13 +886,13 @@ function NarciEquipmentOptionButtonMixin:OnClick()
     if MainFrame.CreateList then
         MainFrame:CreateList();
     end
-    if self.type == 1 then
+    if self.type == "equipment" then
         MainFrame:ShowEquipment();
-    elseif self.type == 2 then
+    elseif self.type == "enchant" then
         MainFrame:ShowEnchantList();
-    elseif self.type == 3 then
+    elseif self.type == "gem" then
         MainFrame:ShowGemList();
-    elseif self.type == 4 then
+    elseif self.type == "tempenchant" then
         MainFrame:ShowTempEnchantList();
     end
 end
