@@ -330,6 +330,7 @@ L["Animation Tooltip"] = "Browse, search animations";
 L["Animation Variation"] = "Variation";
 L["Reset Slider"] = "Reset to zero";
 L["Available Count"] = "%d available";
+L["Browse Through ID"] = "Browse through IDs"; -- Support using mouse wheel on a numeric input box to adjust the number.
 
 --Spell Visual Browser--
 L["Visuals"] = "Visuals";

@@ -689,7 +689,18 @@
 								</Texture>
 							</Layer>
 						</Layers>
-						
+						<Frames>
+							<Frame inherits="NarciHotkeyNotificationTemplate" parentKey="MouseButton">
+								<Anchors>
+									<Anchor point="TOP" relativeKey="$parent" relativePoint="BOTTOM" x="0" y="0"/>
+								</Anchors>
+								<Scripts>
+									<OnLoad>
+										self:SetKey(nil, "MouseWheel", Narci.L["Browse Through ID"]);
+									</OnLoad>
+								</Scripts>
+							</Frame>
+						</Frames>
 						<Animations>
 							<AnimationGroup parentKey="Timer">
 								<Scale duration="3"/>
@@ -709,6 +720,7 @@
 							<OnEnter>
 								self.Highlight:Show();
 								self.Timer:Stop();
+								self.MouseButton:ShowTooltip();
 							</OnEnter>
 							<OnLeave>
 								if not self:HasFocus() then
@@ -716,6 +728,8 @@
 								else
 									self.Timer:Play();
 								end
+								self.MouseButton:FadeOut();
+								self.hasWheeled = nil;
 							</OnLeave>
 							<OnEscapePressed>
 								self:ClearFocus();

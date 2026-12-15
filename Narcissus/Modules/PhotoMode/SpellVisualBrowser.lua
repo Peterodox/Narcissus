@@ -1410,6 +1410,11 @@ local function EditBox_OnMouseWheel(self, delta)
 
     self:SetNumber(id)
     model:ApplySpellVisualKit(id, true);
+
+	if not self.hasWheeled then
+		self.hasWheeled = true;
+		self.MouseButton:FadeOut();
+	end
 end
 
 local function EditBox_OnTextChanged(self)
