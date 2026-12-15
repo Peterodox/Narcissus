@@ -30,6 +30,17 @@ local ICON_AVOIDANCE = 132301;
 local ICON_LEECH = 136231;
 local ICON_SPEED = 648208;
 
+---@class NarciEnchantEntry
+---@field [1] number spellID
+---@field [2] number itemID
+---@field [3] number enchantID
+---@field [4] number? overrideIcon
+---@field [5] 1|2|3? requirement 1(Bladed), 2(Blunt), 3(Hunter Ranged Weapon)
+
+---@class NarciEnchantData
+---@field [integer] NarciEnchantEntry[]? Wdwad
+
+---@type NarciEnchantData
 local enchantData = {
     --[slotID] = { {spellID, itemID, enchantID, [icon], [requirement]} }     --default icon: 463531          --requirementID: 1(Bladed), 2(Blunt), 3(Hunter Ranged Weapon)
     --Shadowlands and on
@@ -392,6 +403,42 @@ local enchantData = {
 
 if addon.IS_FOREVER then
     enchantData = {};
+
+    ---@type NarciEnchantEntry[]?
+    local ArmorKits = {
+        -- Sorted by item level
+        {1306907, 279258, 8719},    -- Wild Leather Armor Kit
+        {22725, 18251, 2503},       -- Core Armor Kit
+        {1254770, 252487, 8492},    -- Mystic Rugged Armor Kit
+        {1254772, 252488, 8491},    -- Forceful Rugged Armor Kit
+        {19057, 15564, 8490},       -- Rugged Armor Kit
+        {1254767, 252462, 8489},    -- Mystic Thick Armor Kit
+        {1254768, 252463, 8488},    -- Forceful Thick Armor Kit
+        {10344, 8173, 8487},        -- Thick Armor Kit
+        {1254750, 252452, 8485},    -- Mystic Heavy Armor Kit
+        {1254748, 252453, 8486},    -- Forceful Heavy Armor Kit
+        {2833, 4265, 8484},         -- Heavy Armor Kit
+        {1254742, 252436, 8482},    -- Mystic Medium Armor Kit
+        {1254740, 252437, 8483},    -- Forceful Medium Armor Kit
+        {2832, 2313, 8481},         -- Medium Armor Kit
+        {2831, 2304, 15},           -- Light Armor Kit
+    };
+
+    local function AddEntries(slotID, tbl)
+        if not enchantData[slotID] then
+            enchantData[slotID] = {};
+        end
+        local n = #enchantData[slotID];
+        for i, v in ipairs(tbl) do
+            enchantData[slotID][n + i] = v;
+        end
+    end
+
+    --Chest, legs, hands, feet
+    AddEntries(5, ArmorKits);
+    AddEntries(7, ArmorKits);
+    AddEntries(8, ArmorKits);
+    AddEntries(10, ArmorKits);
 end
 
 
