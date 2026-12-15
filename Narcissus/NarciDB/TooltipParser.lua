@@ -20,7 +20,6 @@ local gsub = string.gsub;
 local match = string.match;
 local find = string.find;
 local format = string.format;
-local split = string.split;
 local tonumber = tonumber;
 local type = type;
 local select = select;
@@ -40,7 +39,7 @@ local GetItemInfoInstant = C_Item.GetItemInfoInstant;
 local GetItemGem = C_Item.GetItemGem;
 local GetItemStats = C_Item.GetItemStats;
 local GetInventoryItemLink = GetInventoryItemLink;
-local StripHyperlinks = C_StringUtil and C_StringUtil.StripHyperlinks or StripHyperlinks;
+local StripHyperlinks = C_StringUtil.StripHyperlinks;
 local GetSpellInfo = addon.TransitionAPI.GetSpellInfo;
 
 local function IsArtifactRelic(item)
@@ -529,42 +528,6 @@ NarciAPI.GetItemTooltipTextByLine = GetItemTooltipTextByLine;
 
 local ITEM_ENCHANT_FORMAT = gsub(ENCHANTED_TOOLTIP_LINE, "%%s", "(.+)");
 
-local function GetItemEnchantText(itemLink, colorized)
-    if not itemLink then return; end
-
-    local tooltipData = GetInfoByHyperlink(itemLink);
-    if not tooltipData then return end;
-
-    local lines = tooltipData.lines;
-    local numLines = #lines;
-
-    if numLines < 5 then return end;
-
-    local lineText;
-    local enchantText;
-    local enchantFormat = ITEM_ENCHANT_FORMAT;
-
-    for i = 5, numLines do
-        if lines[i][4] and lines[i][4].field == "enchantID" then
-            lineText = GetLineText(lines, i);
-            if lineText then
-                enchantText = match(lineText, enchantFormat);
-                if enchantText then
-                    enchantText = strtrim(enchantText);
-                    if enchantText ~= "" then
-                        if colorized then
-                            enchantText = "|cff5fbd6b"..enchantText.."|r";
-                        end
-                        enchantText = ReformatCraftingQualityText(enchantText);
-                        return enchantText
-                    end
-                end
-            end
-            return
-        else
-            return
-        end
-    end
 end
 
 local function GetEnchantTextByEnchantID(enchantID)
@@ -589,8 +552,6 @@ local function GetEnchantTextByEnchantID(enchantID)
         end
     end
 end
-
-NarciAPI.GetItemEnchantText = GetItemEnchantText;
 NarciAPI.GetEnchantTextByEnchantID = GetEnchantTextByEnchantID;
 
 
