@@ -204,6 +204,11 @@ local CategoryData = {
     {"tempenchant", 413594, L["Temp Enchant"], },
 };
 
+-- No "Gems" on Forever
+if addon.IS_FOREVER then
+    table.remove(CategoryData, 3);
+end
+
 
 local function PositionGemOverlay(equipmentSlot)
     local gemSlot = equipmentSlot.GemSlot;
