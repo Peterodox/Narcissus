@@ -322,11 +322,15 @@ function NarciEquipmentOptionMixin:RegisterEventsForNarcissus(state)
     if state then
         self:RegisterEvent("GLOBAL_MOUSE_UP");
         self:RegisterEvent("BAG_UPDATE_DELAYED");
+        self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED");
+        self:RegisterEvent("ENCHANT_SPELL_COMPLETED");
         self:UnregisterEvent("SOCKET_INFO_UPDATE");
         self:UnregisterEvent("BAG_UPDATE");
     else
         self:UnregisterEvent("GLOBAL_MOUSE_UP");
         self:UnregisterEvent("BAG_UPDATE_DELAYED");
+        self:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED");
+        self:UnregisterEvent("ENCHANT_SPELL_COMPLETED");
         self:RegisterEvent("SOCKET_INFO_UPDATE");
         self:RegisterEvent("BAG_UPDATE");
     end
@@ -337,6 +341,8 @@ function NarciEquipmentOptionMixin:OnHide()
     self:UnregisterEvent("SOCKET_INFO_UPDATE");
     self:UnregisterEvent("BAG_UPDATE");
     self:UnregisterEvent("BAG_UPDATE_DELAYED");
+    self:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED");
+    self:UnregisterEvent("ENCHANT_SPELL_COMPLETED");
     self:Hide();
     self:StopAnimating();
     self.itemLink = nil;
@@ -387,6 +393,17 @@ function NarciEquipmentOptionMixin:OnEvent(event, ...)
     elseif event == "BAG_UPDATE_DELAYED" then
         --Refresh list after extracting gem
         self:UpdateItemList("gem");
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "ENCHANT_SPELL_COMPLETED" then
+        -- If player swaps the item while this menu is still open, rebuilt it.
+        if self.slotButton and self:IsVisible() then
+            self:SetFromSlotButton(self.slotButton);
+            if event == "ENCHANT_SPELL_COMPLETED" then
+                local successful = ...;
+                if successful then
+                    self:UpdateItemList("enchant");
+                end
+            end
+        end
     end
 end
 
