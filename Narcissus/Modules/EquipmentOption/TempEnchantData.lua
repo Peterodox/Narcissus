@@ -26,6 +26,7 @@ local unpack = unpack;
     INVSLOT_TABARD		= 19;
 --]]
 
+---@type NarciEnchantData
 local enchantData = {
     --[slotID] = { {spellID, itemID, enchantID, [requirementID]} }     --requirementID: 1(Bladed), 2(Blunt), 3(Hunter Ranged Weapon)
     --Shadowlands and on
@@ -33,11 +34,11 @@ local enchantData = {
 
     [16] = {    --Weapon
         -- MID
-        {1224328, 237371, 7905, 2},    --T2 Refulgent Whetstone
-        {1224331, 237370, 7906, 2},    --T1 Refulgent Whetstone
+        {1224328, 237371, 7905, 1},    --T2 Refulgent Whetstone
+        {1224331, 237370, 7906, 1},    --T1 Refulgent Whetstone
 
-        {1224333, 237369, 7908, 1},    --T2 Refulgent Weightstone
-        {1224332, 237367, 7907, 1},    --T1 Refulgent Weightstone
+        {1224333, 237369, 7908, 2},    --T2 Refulgent Weightstone
+        {1224332, 237367, 7907, 2},    --T1 Refulgent Weightstone
 
         {1237006, 243734, 8052},    --T2 Thalassian Phoenix Oil
         {1237008, 243733, 8051},    --T1 Thalassian Phoenix Oil
@@ -68,13 +69,13 @@ local enchantData = {
         {451925, 224109, 7501},        --T2 Oil of Beledar's Grace
         {451926, 224108, 7500},        --T1 Oil of Beledar's Grace
 
-        {458934, 222504, 7545, 2},     --T3 Ironclaw Whetstone (Bladed)
-        {458933, 222503, 7544, 2},     --T2 Ironclaw Whetstone
-        {458932, 222502, 7543, 2},     --T1 Ironclaw Whetstone
+        {458934, 222504, 7545, 1},     --T3 Ironclaw Whetstone (Bladed)
+        {458933, 222503, 7544, 1},     --T2 Ironclaw Whetstone
+        {458932, 222502, 7543, 1},     --T1 Ironclaw Whetstone
 
-        {458937, 222510, 7551, 1},     --T3 Ironclaw Weightstone (Blunt)
-        {458936, 222509, 7550, 1},     --T3 Ironclaw Weightstone
-        {458935, 222508, 7549, 1},     --T3 Ironclaw Weightstone
+        {458937, 222510, 7551, 2},     --T3 Ironclaw Weightstone (Blunt)
+        {458936, 222509, 7550, 2},     --T3 Ironclaw Weightstone
+        {458935, 222508, 7549, 2},     --T3 Ironclaw Weightstone
 
         {444755, 220156, 7467},        --Bubbling Wax (Rogue)
     },
