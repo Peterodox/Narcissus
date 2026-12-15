@@ -402,7 +402,48 @@ local enchantData = {
 };
 
 if addon.IS_FOREVER then
-    enchantData = {};
+    ---@type NarciEnchantData
+    enchantData = {
+        [3] = { -- Shoulder
+            {22599, 18182, 2488},    -- Chromatic Mantle of the Dawn
+            {22598, 18171, 2485},    -- Arcane Mantle of the Dawn
+            {22593, 18169, 2483},    -- Flame Mantle of the Dawn
+            {22594, 18170, 2484},    -- Frost Mantle of the Dawn
+            {22597, 18172, 2486},    -- Nature Mantle of the Dawn
+            {22596, 18173, 2488},    -- Shadow Mantle of the Dawn
+        },
+
+        [8] = { -- Feet
+            {9783, 7969, 464},  -- Mithril Spurs
+        },
+
+        [16] = { -- Main/off hand
+            {7218, 6043, 34},       -- Iron Counterweight
+            {7220, 6041, 37},       -- Steel Weapon Chain
+
+            {16623, 12645, 1704},   -- Thorium Shield Spike
+            {9781, 7967, 463},      -- Mithril Shield Spike
+            {7216, 6042, 43},       -- Iron Shield Spike
+        },
+
+        [18] = { -- Ranged Weapon, Scope
+            {1307050, 279272, 8720},    -- SAF-T Ultra Precision Scope
+            {22779, 18283, 2523},       -- Biznicks 247x128 Accurascope
+            {12460, 10548, 664},        -- Sniper Scope
+            {12459, 10546, 663},        -- Deadly Scope
+            {3976, 4407, 33},           -- Accurate Scope
+        },
+    };
+
+    local function AddEntries(slotID, tbl)
+        if not enchantData[slotID] then
+            enchantData[slotID] = {};
+        end
+        local n = #enchantData[slotID];
+        for i, v in ipairs(tbl) do
+            enchantData[slotID][n + i] = v;
+        end
+    end
 
     ---@type NarciEnchantEntry[]?
     local ArmorKits = {
@@ -424,21 +465,31 @@ if addon.IS_FOREVER then
         {2831, 2304, 15},           -- Light Armor Kit
     };
 
-    local function AddEntries(slotID, tbl)
-        if not enchantData[slotID] then
-            enchantData[slotID] = {};
-        end
-        local n = #enchantData[slotID];
-        for i, v in ipairs(tbl) do
-            enchantData[slotID][n + i] = v;
-        end
-    end
-
     --Chest, legs, hands, feet
     AddEntries(5, ArmorKits);
     AddEntries(7, ArmorKits);
     AddEntries(8, ArmorKits);
     AddEntries(10, ArmorKits);
+
+    ---@type NarciEnchantEntry[]?
+    local Arcanums = {
+        {22844, 18330, 2544},   -- Arcanum of Focus
+        {22846, 18331, 2545},   -- Arcanum of Protection
+        {22840, 18329, 2543},   -- Arcanum of Rapidity
+        {15389, 11642, 1503},   -- Lesser Arcanum of Constitution
+        {15340, 11622, 1483},   -- Lesser Arcanum of Rumination
+        {15394, 11644, 1505},   -- Lesser Arcanum of Resilience
+        {15391, 11643, 1504},   -- (Armor) Lesser Arcanum of Tenacity
+        {15397, 11645, 1506},   -- (Strength) Lesser Arcanum of Tenacity
+        {15402, 11647, 1508},   -- (Agility) Lesser Arcanum of Tenacity
+        {15404, 11648, 1509},   -- (Intellect) Lesser Arcanum of Tenacity
+        {15406, 11649, 1510},   -- (Spirit) Lesser Arcanum of Tenacity
+        {15400, 11646, 1507},   -- (Stamina) Lesser Arcanum of Tenacity
+    };
+
+    --Head, legs
+    AddEntries(1, Arcanums);
+    AddEntries(7, Arcanums);
 end
 
 
