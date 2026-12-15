@@ -528,6 +528,11 @@ NarciAPI.GetItemTooltipTextByLine = GetItemTooltipTextByLine;
 
 local ITEM_ENCHANT_FORMAT = gsub(ENCHANTED_TOOLTIP_LINE, "%%s", "(.+)");
 
+-- We could traverse the tooltipInfo table to match "TooltipDataLineType.ItemEnchantmentPermanent" but that would be expensive.
+-- So we choose this less resilient approach
+local ENCHANT_TEXT_LINE_INDEX = 8;
+if addon.IS_FOREVER then
+    ENCHANT_TEXT_LINE_INDEX = 5;
 end
 
 local function GetEnchantTextByEnchantID(enchantID)
@@ -537,7 +542,7 @@ local function GetEnchantTextByEnchantID(enchantID)
         local tooltipData = GetInfoByHyperlink("item:2092:"..enchantID);
         if not tooltipData then return nil, true end;
 
-        local enchantText = GetLineText(tooltipData.lines, 8);  --DF:Moved to line #8
+        local enchantText = GetLineText(tooltipData.lines, ENCHANT_TEXT_LINE_INDEX);  --DF:Moved to line #8
         if enchantText and enchantText ~= "" then
             --remove "Enchanted:"
             local effect = match(enchantText, ITEM_ENCHANT_FORMAT);
@@ -564,7 +569,7 @@ local function GetEnchantTextByItemLink(itemLink, colorized, isRight)
         local tooltipData = GetInfoByHyperlink("item:2092:"..enchantID);
         if not tooltipData then return nil, true end;
 
-        local enchantText = GetLineText(tooltipData.lines, 8);
+        local enchantText = GetLineText(tooltipData.lines, ENCHANT_TEXT_LINE_INDEX);
         if enchantText and enchantText ~= "" then
             --remove "Enchanted:"
             local effect = match(enchantText, ITEM_ENCHANT_FORMAT);
