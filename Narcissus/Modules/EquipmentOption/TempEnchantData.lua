@@ -82,7 +82,31 @@ local enchantData = {
 };
 
 if addon.IS_FOREVER then
-    enchantData = {};
+    ---@type NarciEnchantData
+    enchantData = {
+        [16] = {
+            -- Sharpening Stones
+            {22756, 18262, 2506},   -- Elemental Sharpening Stone
+            {16138, 12404, 1643, 1},    -- Dense Sharpening Stone
+            {16622, 12643, 1703, 2},    -- Dense Weightstone
+            {9900, 7964, 483, 1},       -- Solid Sharpening Stone
+            {9903, 7965, 484, 2},       -- Solid Weightstone
+            {2830, 2871, 14, 1},        -- Heavy Sharpening Stone
+            {3114, 3241, 21, 2},        -- Heavy Weightstone
+            {2828, 2862, 40, 1},        -- Rough Sharpening Stone
+            {3112, 3239, 19, 2},        -- Rough Weightstone
+
+            -- Oil
+            {25123, 20748, 2629},   -- Brilliant Mana Oil
+            {25122, 20749, 2628},   -- Brilliant Wizard Oil
+            {25121, 20750, 2627},   -- Wizard Oil (No Mana Oil?)
+            {25120, 20747, 2625},   -- Lesser Mana Oil
+            {25119, 20746, 2626},   -- Lesser Wizard Oil
+            {25118, 20745, 2624},   -- Minor Mana Oil
+            {25117, 20744, 2623},   -- Minor Wizard Oil
+            {3594, 3824, 25},       -- Shadow Oil
+        },
+    };
 end
 
 local DataProvider = {};
