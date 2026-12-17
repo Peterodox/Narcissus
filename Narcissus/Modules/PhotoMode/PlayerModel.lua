@@ -566,7 +566,7 @@ end
 ----------------------------------------------------------------------
 --Fix Weapon Missing Issue
 local WeaponUpdator = {};
-WeaponUpdator.GetInspectTransmogInfo = C_TransmogCollection.GetInspectSources or C_TransmogCollection.GetInspectItemTransmogInfoList;	--API changed in 9.1.0
+WeaponUpdator.GetInspectTransmogInfo = C_TransmogCollection.GetInspectItemTransmogInfoList;
 
 function WeaponUpdator:GetPlayerWeapons(model)
 	model = model or PrimaryPlayerModel;
@@ -635,52 +635,34 @@ end
 function WeaponUpdator:ProcessInspect(inspecteeGUID)
 	local model = self.queue[inspecteeGUID];
 	if model then
-		local transmogInfoList, mainHandEnchant, offHandEnchant = self.GetInspectTransmogInfo();
+		local transmogInfoList = self.GetInspectTransmogInfo();
 		if not model.equippedWeapons then
 			model.equippedWeapons = {};
 		end
 
-		if model.SetItemTransmogInfo then
-			local hand = 0;
-			local transmogInfo;
-			local mainHandInfo, offHandInfo;
-			for slotID = 16, 17 do
-				hand = hand + 1;
-				transmogInfo = transmogInfoList[slotID];
-				if transmogInfo then
-					--[[
-					local currentInfo = model:GetItemTransmogInfo(slotID);
-					if not transmogInfo:IsEqual(currentInfo) then
-						model:SetItemTransmogInfo(transmogInfo, slotID, slotID ~= 16);
-					end
-					--]]
-					model.equippedWeapons[hand] = transmogInfo.appearanceID;
+		local hand = 0;
+		local transmogInfo;
+		local mainHandInfo, offHandInfo;
+		for slotID = 16, 17 do
+			hand = hand + 1;
+			transmogInfo = transmogInfoList[slotID];
+			if transmogInfo then
+				model.equippedWeapons[hand] = transmogInfo.appearanceID;
 
-					local currentInfo = model:GetItemTransmogInfo(slotID);
-					if not transmogInfo:IsEqual(currentInfo) then
-						model:TryOn(transmogInfo.appearanceID, (slotID == 16 and "MAINHANDSLOT") or "SECONDARYHANDSLOT", transmogInfo.illusionID);    --ME FIXED?
-						--NarciPhotoModeOutfitSelect:ModifyPlayerTransmogInfo(model:GetID(), slotID, transmogInfo);
-					end
-					if slotID == 16 then
-						mainHandInfo = transmogInfo;
-					else
-						offHandInfo = transmogInfo;
-					end
-					--print(slotID.. " " ..transmogInfo.appearanceID)
-				else
-					model.equippedWeapons[hand] = nil;
+				local currentInfo = model:GetItemTransmogInfo(slotID);
+				if not transmogInfo:IsEqual(currentInfo) then
+					model:TryOn(transmogInfo.appearanceID, (slotID == 16 and "MAINHANDSLOT") or "SECONDARYHANDSLOT", transmogInfo.illusionID);    --ME FIXED?
 				end
-				NarciPhotoModeOutfitSelect:ModifyPlayerTransmogInfo(model:GetID(), mainHandInfo, offHandInfo);
+				if slotID == 16 then
+					mainHandInfo = transmogInfo;
+				else
+					offHandInfo = transmogInfo;
+				end
+				--print(slotID.. " " ..transmogInfo.appearanceID)
+			else
+				model.equippedWeapons[hand] = nil;
 			end
-		elseif model.TryOn then
-			if transmogInfoList[16] then
-				model:TryOn(transmogInfoList[16], "MAINHANDSLOT", mainHandEnchant);
-				model.equippedWeapons[1] = transmogInfoList[16];
-			end
-			if transmogInfoList[17] then
-				model:TryOn(transmogInfoList[17], "SECONDARYHANDSLOT", offHandEnchant);
-				model.equippedWeapons[2] = transmogInfoList[17];
-			end
+			NarciPhotoModeOutfitSelect:ModifyPlayerTransmogInfo(model:GetID(), mainHandInfo, offHandInfo);
 		end
 
 		self.queue[inspecteeGUID] = nil;
