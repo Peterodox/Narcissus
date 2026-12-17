@@ -613,7 +613,7 @@ function WeaponUpdator:ProcessInspect(inspecteeGUID)
 			hand = hand + 1;
 			transmogInfo = transmogInfoList[slotID];
 			if transmogInfo then
-				model.equippedWeapons[hand] = transmogInfo.appearanceID;
+				model.equippedWeapons[hand] = {transmogInfo.appearanceID, 0, transmogInfo.illusionID};
 
 				local currentInfo = model:GetItemTransmogInfo(slotID);
 
@@ -2677,7 +2677,6 @@ function NarciGenericModelMixin:SharedOnLoad()
 	self.cameraPitch = pi/2;
 	self.AppliedVisuals = {};
 	self.equippedWeapons = {};
-	self.weaponBySlot = {};
 	self.variationID = 0;
 	self.animationID = 0;
 	self:SetWidgetType();
@@ -2934,28 +2933,36 @@ function NarciGenericModelMixin:EquipWeapon(hand, itemID, sourceID)
 
 	--redirect hand
 	hand = RedirectInventorySlot(itemID, self.widgetType) or hand;
-	local slotID;
+	if hand ~= 1 and hand ~= 2 then
+		hand = 1;
+	end
+
+	local slotID = hand == 2 and 17 or 16;
 	local itemTryOnResult;
-	if hand and hand == 2 then
-		--offhand
-		slotID = 17;
-		if self.SetItemTransmogInfo then
-			if sourceID and sourceID ~= 0 then
-				itemTryOnResult = self:EquipItemBySourceID(17, sourceID);
-			else
-				self:UndressSlot(17);
-			end
-			self.equippedWeapons[2] = sourceID;
 
-		elseif self.TryOn then
-			if sourceID and sourceID ~= 0 then
-				itemTryOnResult = self:TryOn(sourceID, "SECONDARYHANDSLOT");
-			else
-				self:UndressSlot(17);
-			end
-			self.equippedWeapons[2] = sourceID;
-
-		elseif self.EquipItem then
+	if self.SetItemTransmogInfo then
+		if sourceID and sourceID ~= 0 then
+			itemTryOnResult = self:EquipItemBySourceID(slotID, sourceID);
+		else
+			self:UndressSlot(slotID);
+		end
+		self.equippedWeapons[hand] = {sourceID};
+	elseif self.TryOn then
+		if sourceID and sourceID ~= 0 then
+			itemTryOnResult = self:TryOn(sourceID, hand == 2 and "SECONDARYHANDSLOT" or "MAINHANDSLOT");
+		else
+			self:UndressSlot(slotID);
+		end
+		self.equippedWeapons[hand] = {sourceID};
+	elseif self.EquipItem then
+		if hand == 1 then
+			--mianhand
+			--self:UnequipItems();	--Doesn't work
+			self:EquipItem(111532);	--Invisible Mainhand
+			self:EquipItem(itemID);
+			self.equippedWeapons[1] = itemID;
+			itemTryOnResult = 0;
+		else
 			local noMainHand = not self.equippedWeapons[1];
 			if noMainHand then
 				self:EquipItem(itemID);
@@ -2967,33 +2974,6 @@ function NarciGenericModelMixin:EquipWeapon(hand, itemID, sourceID)
 			end
 
 			self.equippedWeapons[2] = itemID;
-			itemTryOnResult = 0;
-		end
-
-	else
-		--mainhand
-		slotID = 16;
-		if self.SetItemTransmogInfo then
-			if sourceID and sourceID ~= 0 then
-				itemTryOnResult = self:EquipItemBySourceID(16, sourceID);
-			else
-				self:UndressSlot(16);
-			end
-			self.equippedWeapons[1] = sourceID;
-
-		elseif self.TryOn then
-			if sourceID and sourceID ~= 0 then
-				itemTryOnResult = self:TryOn(sourceID, "MAINHANDSLOT");
-			else
-				self:UndressSlot(16);
-			end
-			self.equippedWeapons[1] = sourceID;
-
-		elseif self.EquipItem then
-			--self:UnequipItems();	--Doesn't work
-			self:EquipItem(111532);	--Invisible Mainhand
-			self:EquipItem(itemID);
-			self.equippedWeapons[1] = itemID;
 			itemTryOnResult = 0;
 		end
 	end
@@ -3008,23 +2988,23 @@ end
 function NarciGenericModelMixin:ReEquipWeapons()
 	if self.equippedWeapons then
 		if self.SetItemTransmogInfo then
-			local weaponID = self.equippedWeapons[1];
-			if weaponID then
-				self:EquipItemBySourceID(16, weaponID);
+			local weaponInfo = self.equippedWeapons[1];
+			if weaponInfo then
+				self:EquipItemBySourceID(16, weaponInfo[1], weaponInfo[3]);
 			end
-			weaponID = self.equippedWeapons[2];
-			if weaponID then
-				self:EquipItemBySourceID(17, weaponID);
+			weaponInfo = self.equippedWeapons[2];
+			if weaponInfo then
+				self:EquipItemBySourceID(17, weaponInfo[1], weaponInfo[3]);
 			end
 
 		elseif self.TryOn then
-			local weaponID = self.equippedWeapons[1];
-			if weaponID then
-				self:TryOn(weaponID, "MAINHANDSLOT");
+			local weaponInfo = self.equippedWeapons[1];
+			if weaponInfo then
+				self:TryOn(weaponInfo[1], "MAINHANDSLOT");
 			end
-			weaponID = self.equippedWeapons[2];
-			if weaponID then
-				self:TryOn(weaponID, "SECONDARYHANDSLOT");
+			weaponInfo = self.equippedWeapons[2];
+			if weaponInfo then
+				self:TryOn(weaponInfo[2], "SECONDARYHANDSLOT");
 			end
 
 		else
@@ -3541,7 +3521,6 @@ local function RemoveActor(actorIndex)
 		model.fileID = nil;
 		model.creatureName = nil;
 		model.equippedWeapons = {};
-		model.weaponBySlot = {};
 		model.isAnimationCached = nil;
 		model.animationList = {};
 		model.customTransmogList = nil;
