@@ -429,36 +429,6 @@ function Narci_CharcaterModelFrame_OnHide(self)
 	self.mouseDown = false;
 end
 
-local function rotateTexture(tex, Degree)
-	local ag = tex.ag;
-	if not ag then
-		ag = tex:CreateAnimationGroup();
-	end
-	local a1 = ag.a1;
-	if not a1 then
-		a1 = ag:CreateAnimation("Rotation");
-		ag.a1 = a1;
-	end
-	ag:Stop();
-	a1:SetRadians(Degree);
-	a1:SetOrigin("CENTER",0 ,0);
-	a1:SetOrder(1);
-	a1:SetDuration(0);
-	local a2 = ag.a2;
-	if not a2 then
-		a2 = ag:CreateAnimation("Rotation");
-		ag.a2 = a2;
-	end
-	a2:SetRadians(0);
-	a2:SetOrigin("CENTER",0 ,0); 
-	a2:SetOrder(2);
-	a2:SetDuration(1);
-	ag:Play();
-	ag:Pause();
-
-	tex.ag = ag;
-end
-
 local RGB2HSV = NarciAPI.RGB2HSV;
 local RGBRatio2HSV = NarciAPI.RGBRatio2HSV;
 local HSV2RGB = NarciAPI.HSV2RGB;
@@ -598,7 +568,7 @@ function WeaponUpdator:GetTargetWeapons(unit)
 	if false and UnitIsUnit(unit, "player") then
 		WeaponUpdator:GetPlayerWeapons(model);
 	else
-		if model and CanInspect(unit) then
+		if model and model.GetItemTransmogInfo and CanInspect(unit) then
 			self:SetListener(true, unit);
 			NotifyInspect(unit);
 		end
@@ -635,27 +605,25 @@ end
 function WeaponUpdator:ProcessInspect(inspecteeGUID)
 	local model = self.queue[inspecteeGUID];
 	if model then
+		model.equippedWeapons = {};
 		local transmogInfoList = self.GetInspectTransmogInfo();
-		if not model.equippedWeapons then
-			model.equippedWeapons = {};
-		end
-
 		local hand = 0;
 		local transmogInfo;
 		local mainHandInfo, offHandInfo;
-		for slotID = 16, 17 do
 			hand = hand + 1;
 			transmogInfo = transmogInfoList[slotID];
 			if transmogInfo then
 				model.equippedWeapons[hand] = transmogInfo.appearanceID;
 
 				local currentInfo = model:GetItemTransmogInfo(slotID);
-				if not transmogInfo:IsEqual(currentInfo) then
+
+				if (slotID == 16 or slotID == 17) and not transmogInfo:IsEqual(currentInfo) then
 					model:TryOn(transmogInfo.appearanceID, (slotID == 16 and "MAINHANDSLOT") or "SECONDARYHANDSLOT", transmogInfo.illusionID);    --ME FIXED?
 				end
+
 				if slotID == 16 then
 					mainHandInfo = transmogInfo;
-				else
+				elseif slotID == 17 then
 					offHandInfo = transmogInfo;
 				end
 				--print(slotID.. " " ..transmogInfo.appearanceID)
@@ -2700,21 +2668,27 @@ function NarciGenericModelMixin:SetWidgetType()
 	end
 end
 
-function NarciGenericModelMixin:OnLoad()
+function NarciGenericModelMixin:SharedOnLoad()
 	table.insert(ModelPool, self);
-	self.isModelLoaded = false;
-	self:SetKeepModelOnHide(true);
-	self.cameraPitch = pi/2;
-	self.t = 0;
-	self.cameraDistance = self:GetCameraDistance();
-	self.rotation = 0.61;
-	self:SetRotation(self.rotation);
 	local W = self:GetWidth()
 	self:SetHitRectInsets(2*W/3 + HIT_RECT_OFFSET, 0, 0, 32.0);
+	self.isModelLoaded = false;
+	self.t = 0;
+	self.cameraPitch = pi/2;
 	self.AppliedVisuals = {};
+	self.equippedWeapons = {};
+	self.weaponBySlot = {};
 	self.variationID = 0;
 	self.animationID = 0;
 	self:SetWidgetType();
+end
+
+function NarciGenericModelMixin:OnLoad()
+	self:SharedOnLoad();
+	self:SetKeepModelOnHide(true);
+	self.cameraDistance = self:GetCameraDistance();
+	self.rotation = 0.61;
+	self:SetRotation(self.rotation);
 end
 
 function NarciGenericModelMixin:Freeze(animationID, variationID, animationFrame)
@@ -2904,14 +2878,18 @@ local function RedressPlayerAfterLoading(model)
 	end
 end
 
-function NarciGenericModelMixin:OnModelLoaded()
-	InitializeModel(self);
-	self:UpdateVirtualModel();
+function NarciGenericModelMixin:SharedOnModelLoaded()
 	self.isModelLoaded = true;
 	self.isAnimationCached = nil;
 	self.animationList = {};
 	RedressPlayerAfterLoading(self);
 	self:ReloadSpellVisuals();
+end
+
+function NarciGenericModelMixin:OnModelLoaded()
+	InitializeModel(self);
+	self:UpdateVirtualModel();
+	self:SharedOnModelLoaded();
 end
 
 function NarciGenericModelMixin:OnAnimFinished()
@@ -2948,12 +2926,10 @@ end
 
 
 
-function NarciGenericModelMixin:EquipWeapon(itemID, sourceID, hand)
+function NarciGenericModelMixin:EquipWeapon(hand, itemID, sourceID)
 	--item: "item:123456"(string) or sourceID(number)
 	--print(string.format("item: %s  source: %s", itemID, sourceID));
-	if not self.equippedWeapons then
-		self.equippedWeapons = {};
-	end
+
 	self.holdWeapon = true;
 
 	--redirect hand
@@ -2965,7 +2941,7 @@ function NarciGenericModelMixin:EquipWeapon(itemID, sourceID, hand)
 		slotID = 17;
 		if self.SetItemTransmogInfo then
 			if sourceID and sourceID ~= 0 then
-				itemTryOnResult = self:EquipItemBySourceID(sourceID, 17);
+				itemTryOnResult = self:EquipItemBySourceID(17, sourceID);
 			else
 				self:UndressSlot(17);
 			end
@@ -2999,7 +2975,7 @@ function NarciGenericModelMixin:EquipWeapon(itemID, sourceID, hand)
 		slotID = 16;
 		if self.SetItemTransmogInfo then
 			if sourceID and sourceID ~= 0 then
-				itemTryOnResult = self:EquipItemBySourceID(sourceID, 16);
+				itemTryOnResult = self:EquipItemBySourceID(16, sourceID);
 			else
 				self:UndressSlot(16);
 			end
@@ -3034,11 +3010,11 @@ function NarciGenericModelMixin:ReEquipWeapons()
 		if self.SetItemTransmogInfo then
 			local weaponID = self.equippedWeapons[1];
 			if weaponID then
-				self:EquipItemBySourceID(weaponID, 16);
+				self:EquipItemBySourceID(16, weaponID);
 			end
 			weaponID = self.equippedWeapons[2];
 			if weaponID then
-				self:EquipItemBySourceID(weaponID, 17);
+				self:EquipItemBySourceID(17, weaponID);
 			end
 
 		elseif self.TryOn then
@@ -3087,12 +3063,17 @@ function NarciGenericModelMixin:SetActive(state)
 	self:EnableMouseWheel(state);
 end
 
-function NarciGenericModelMixin:EquipItemBySourceID(sourceID, slotID)
+---Change the held weapon in a DressUpModel.
+---@param slotID 16|17
+---@param sourceID number AppearanceID
+---@param illusionID number?
+function NarciGenericModelMixin:EquipItemBySourceID(slotID, sourceID, illusionID)
 	if sourceID and sourceID ~= 0 and self.SetItemTransmogInfo then
 		local itemTransmogInfoMixin = CreateFromMixins(ItemTransmogInfoMixin);
-		itemTransmogInfoMixin:Init(sourceID);
+		local secondaryAppearanceID = nil;
+		itemTransmogInfoMixin:Init(sourceID, secondaryAppearanceID, illusionID);
 		local result = self:SetItemTransmogInfo(itemTransmogInfoMixin, slotID);
-		return result
+		return result;
 	end
 end
 
@@ -3111,39 +3092,23 @@ end
 NarciMainModelMixin = CreateFromMixins(NarciGenericModelMixin);
 
 function NarciMainModelMixin:OnLoad()
-	table.insert(ModelPool, self);
+	self:SharedOnLoad();
 
-	self.isVirtual = false;
-	self.isModelLoaded = false;
-	SetModelByUnit(self, "player");
 	self.mouseDown = false;
 	self.panning = false;
-	self.cameraPitch = pi/2;
-	SetModelLight(self, true, false, cos(pi/4)*sin(-pi/4) ,  cos(pi/4)*cos(-pi/4) , -cos(pi/4), 1, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8);
-	self.t = 0;
 	self.buttonIndex = 1;
 
-	local defaultRotation = 0.61;
-	self:SetRotation(defaultRotation);
-	self.rotation = defaultRotation;
+	SetModelByUnit(self, "player");
+	SetModelLight(self, true, false, cos(pi/4)*sin(-pi/4) ,  cos(pi/4)*cos(-pi/4) , -cos(pi/4), 1, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8);
 
 	local r, g, b = 0, 177/255, 64/255;
 	FullSceenChromaKey = Narci_ChromaKey;
 	FullSceenChromaKey:SetColorTexture(r, g, b);
 	FullScreenAlphaChannel = Narci_FullScreenAlphaChannel;
 
-	local W = self:GetWidth();
-	self:SetHitRectInsets(2*W/3 + HIT_RECT_OFFSET, 0, 0, 32.0);
-
 	ModelFrames[1] = self;
 	PrimaryPlayerModel = self;
 	Narci.ActiveModel = self;
-
-	self.AppliedVisuals = {};
-	self.animationID = 0;
-	self.variationID = 0;
-
-	self:SetWidgetType();
 end
 
 function NarciMainModelMixin:OnMouseUpModified(button)
@@ -3161,11 +3126,7 @@ end
 
 function NarciMainModelMixin:OnModelLoaded()
 	self:MakeCurrentCameraCustom();
-	self.isModelLoaded = true;
-	self.isAnimationCached = nil;
-	self.animationList = {};
-	RedressPlayerAfterLoading(self);
-	self:ReloadSpellVisuals();
+	self:SharedOnModelLoaded();
 end
 
 ----------------------------------------------------------------------
@@ -3579,7 +3540,8 @@ local function RemoveActor(actorIndex)
 		model.displayID = nil;
 		model.fileID = nil;
 		model.creatureName = nil;
-		model.equippedWeapons = nil;
+		model.equippedWeapons = {};
+		model.weaponBySlot = {};
 		model.isAnimationCached = nil;
 		model.animationList = {};
 		model.customTransmogList = nil;

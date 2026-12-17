@@ -1179,7 +1179,7 @@ function NarciWeaponNicheMixin:OnClick(mouseButton)
             if not self.itemModID then
                 self.sourceID = GetSourceID(self.itemID) or 0;
             end
-            local itemTryOnSuccess, effectiveSlot, widgetType = model:EquipWeapon(self.itemID, self.sourceID, slot);
+            local itemTryOnSuccess, effectiveSlot, widgetType = model:EquipWeapon(slot, self.itemID, self.sourceID);
             if itemTryOnSuccess then
                 Narci_PhotoModeWeaponFrame:SetItemInfo(self.itemID, effectiveSlot, self.Name:GetText(), widgetType == 2);
                 if not hasReason then

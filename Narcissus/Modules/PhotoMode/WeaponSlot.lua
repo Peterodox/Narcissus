@@ -81,23 +81,20 @@ end
 function UnequipButtonScripts.OnClick(self)
     local model = Narci:GetActiveActor();
     if model then
-        if not model.equippedWeapons then
-            model.equippedWeapons = {};
-        end
         if model.UndressSlot then
             if self.slotID == 16 then
-                model:EquipWeapon(0, 0, 1);
+                model:EquipWeapon(1, 0, 0);
                 model.equippedWeapons[1] = nil;
             else
-                model:EquipWeapon(0, 0, 2);
+                model:EquipWeapon(2, 0, 0);
                 model.equippedWeapons[2] = nil
             end
         elseif model.UnequipItems then
             if self.slotID == 16 then
-                model:EquipWeapon(111532, 0, 1);
+                model:EquipWeapon(1, 111532, 0);
                 model.equippedWeapons[1] = nil;
             else
-                model:EquipWeapon(130105, 0, 2);
+                model:EquipWeapon(2, 130105, 0);
                 model.equippedWeapons[2] = nil;
             end
         end
