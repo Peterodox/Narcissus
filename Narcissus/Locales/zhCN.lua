@@ -559,6 +559,9 @@ L["WeaponBrowser Guide Hotkey"] = "指定用哪只手来握住武器：";
 L["WeaponBrowser Guide ModelType"] = "有些武器只能被添加到特定类型的模型上：";
 L["WeaponBrowser Guide DressUpModel"] = "当你的目标是玩家时，默认创建此种模型的模型。除非你在点击添加角色的同时按住<%s>键。";
 L["WeaponBrowser Guide CinematicModel"] = "当添加的角色是NPC时，模型的类型只能为此种。此种模型不支持收起武器。";
+L["Show Melee Weapon"] = "显示近战武器";
+L["Show Ranged Weapon"] = "显示远程武器";
+L["Hide Weapon"] = "隐藏武器";
 
 --Pet Stables--
 L["PetStable Tooltip"] = "从兽栏中选择宠物。";

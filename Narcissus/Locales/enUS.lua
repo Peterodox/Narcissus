@@ -610,6 +610,9 @@ L["WeaponBrowser Guide ModelType"] = "Some items are limited to certain type of 
 L["WeaponBrowser Guide DressUpModel"] = "This will be the default type if your target is a player unless you are holding <%s> while creating it.";
 L["WeaponBrowser Guide CinematicModel"] = "The model type will always be Cinematic if the creature is an NPC. You cannot sheathe weapons.";
 L["Weapon Browser Specify Hand"] = "|cffffd100"..NARCI_MODIFIER_CONTROL.." + Left-click|r to equip item in the main hand.\n|cffffd100"..NARCI_MODIFIER_ALT.." + Left-click|r for off hand.";
+L["Show Melee Weapon"] = "Show Melee Weapon";
+L["Show Ranged Weapon"] = "Show Ranged Weapon";
+L["Hide Weapon"] = "Hide Weapon";
 
 --Pet Stables--
 L["PetStable Tooltip"] = "Choose a pet from your stable";
