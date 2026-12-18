@@ -2,7 +2,7 @@ local _, addon = ...
 local SetModelLight = addon.TransitionAPI.SetModelLight;
 
 local PAGE_FORMAT = PAGED_LIST_PAGING_FORMAT or "Page %s / %s"; --PRODUCT_CHOICE_PAGE_NUMBER
-local MAX_PETS = (NUM_PET_STABLE_PAGES and NUM_PET_STABLE_SLOTS and NUM_PET_STABLE_PAGES * NUM_PET_STABLE_SLOTS) or 200;
+local MAX_PETS = Constants.PetConsts and Constants.PetConsts.MAX_NUM_PET_SLOTS or 205;
 local MAX_ROW = 2;
 local MAX_COL = 8;
 local SLOT_PER_PAGE = MAX_ROW * MAX_COL;
