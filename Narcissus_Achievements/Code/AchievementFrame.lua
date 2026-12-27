@@ -410,11 +410,11 @@ local function DisplayProgress(id, flags)
                     if completed then
                         numCompleted = numCompleted + 1;
                         criteriaString = "|CFF5fbb46" .. criteriaString .. "|r"; --00FF00
-                        tinsert(cData.names, criteriaString);
+                        cData.names[numCompleted] = criteriaString;
                     else
                         numIncomplete = numIncomplete + 1;
                         criteriaString = "|CFF808080" .. criteriaString .. "|r";
-                        tinsert(iData.names, criteriaString);
+                        iData.names[numIncomplete] = criteriaString;
                     end
                 end
             end
@@ -2692,7 +2692,7 @@ function NarciMetaAchievementButtonMixin:SetAchievement()
 end
 
 function NarciMetaAchievementButtonMixin:OnEnter()
-    if self.textMode then
+    if self.textMode or self.criteriaString then
         local parent = self:GetParent():GetParent();
         parent.name:SetText(self.criteriaString);
         parent.description:SetText(nil);

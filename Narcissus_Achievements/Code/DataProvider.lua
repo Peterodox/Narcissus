@@ -24,12 +24,14 @@ do
 
         if C_ContentTracking.StopTracking then
             RemoveTrackedAchievement = function(id)
+                if not id then return; end
                 C_ContentTracking.StopTracking(TRACKING_TYPE_ACHV, id, Enum.ContentTrackingStopType.Manual);
             end
         end
 
         if C_ContentTracking.StartTracking then
             AddTrackedAchievement = function(id)
+                if not id then return; end
                 AchievementFrame_LoadUI();  --Due to the change of Objective Tracker in 10.1.5;
 
                 local trackingError = C_ContentTracking.StartTracking(TRACKING_TYPE_ACHV, id);
@@ -41,12 +43,12 @@ do
 
         if C_ContentTracking.IsTracking then
             function DataProvider:IsTrackedAchievement(id)
-                return C_ContentTracking.IsTracking(TRACKING_TYPE_ACHV, id)
+                return id and C_ContentTracking.IsTracking(TRACKING_TYPE_ACHV, id)
             end
         end
     else
         function DataProvider:IsTrackedAchievement(id)
-            return self.isTrackedAchievements[id]
+            return id and self.isTrackedAchievements[id]
         end
     end
 end
