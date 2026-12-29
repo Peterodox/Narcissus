@@ -74,15 +74,6 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="StatsIlvlComparisonTemplate" inherits="NarciStatsComparisonTemplate" virtual="true">
-		<Scripts>
-			<OnLoad>
-				self.Label:SetTextColor(1, 0.82, 0)
-				self.Num:SetTextColor(1, 0.82, 0)
-			</OnLoad>
-		</Scripts>
-	</Frame>
-
 	<Button name="NarciItemBonusTinyButtonTemplate" hidden="true" virtual="true">
 		<Size x="8" y="8"/>
 		<Layers>					
@@ -427,50 +418,6 @@
 			</Frame>
 			<Button inherits="NarciItemBonusTinyButtonTemplate" parentKey="BonusButton1"/>
 			<Button inherits="NarciItemBonusTinyButtonTemplate" parentKey="BonusButton2"/>
-
-			<Frame inherits="StatsIlvlComparisonTemplate" parentKey="ilvl">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.ItemName" relativePoint="BOTTOMLEFT" x="0" y="-8"/>
-					<Anchor point="RIGHT" relativeKey="$parent" relativePoint="RIGHT" x="-14"/>
-				</Anchors>
-			</Frame>
-
-			<Frame inherits="NarciStatsComparisonTemplate" parentKey="prim">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.ilvl" relativePoint="BOTTOMLEFT" x="0" y="-4"/>
-					<Anchor point="RIGHT" relativeKey="$parent.ilvl" relativePoint="RIGHT" x="0" y="-4"/>
-				</Anchors>
-			</Frame>
-			<Frame inherits="NarciStatsComparisonTemplate" parentKey="stamina">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.prim" relativePoint="BOTTOMLEFT" x="0" y="-4"/>
-					<Anchor point="TOPRIGHT" relativeKey="$parent.prim" relativePoint="BOTTOMRIGHT" x="0" y="-4"/>
-				</Anchors>
-			</Frame>
-			<Frame inherits="NarciStatsComparisonTemplate" parentKey="crit">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.stamina" relativePoint="BOTTOMLEFT" x="0" y="-4"/>
-					<Anchor point="TOPRIGHT" relativeKey="$parent.stamina" relativePoint="BOTTOMRIGHT" x="0" y="-4"/>
-				</Anchors>
-			</Frame>
-			<Frame inherits="NarciStatsComparisonTemplate" parentKey="haste">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.crit" relativePoint="BOTTOMLEFT" x="0" y="-4"/>
-					<Anchor point="TOPRIGHT" relativeKey="$parent.crit" relativePoint="BOTTOMRIGHT" x="0" y="-4"/>
-				</Anchors>
-			</Frame>
-			<Frame inherits="NarciStatsComparisonTemplate" parentKey="mastery">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.haste" relativePoint="BOTTOMLEFT" x="0" y="-4"/>
-					<Anchor point="TOPRIGHT" relativeKey="$parent.haste" relativePoint="BOTTOMRIGHT" x="0" y="-4"/>
-				</Anchors>
-			</Frame>
-			<Frame inherits="NarciStatsComparisonTemplate" parentKey="versatility">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.mastery" relativePoint="BOTTOMLEFT" x="0" y="-4"/>
-					<Anchor point="TOPRIGHT" relativeKey="$parent.mastery" relativePoint="BOTTOMRIGHT" x="0" y="-4"/>
-				</Anchors>
-			</Frame>
 		</Frames>
 		<Animations>
 			<AnimationGroup parentKey="animIn">
@@ -480,6 +427,7 @@
 			</AnimationGroup>
 		</Animations>		
 		<Scripts>
+			<OnLoad method="OnLoad"/>
 			<OnSizeChanged method="OnSizeChanged"/>
 			<OnShow method="OnShow"/>
 			<OnHide method="OnHide"/>

@@ -142,11 +142,14 @@ function NarciAPI_GetItemStats(itemLocation)
     if not itemLocation or not DoesItemExist(itemLocation) then
         statsTable.prim = 0;
         statsTable.stamina = 0;
+        statsTable.strength = 0;
+        statsTable.agility = 0;
+        statsTable.intellect = 0;
+        statsTable.spirit = 0;
         statsTable.crit = 0;
         statsTable.haste = 0;
         statsTable.mastery = 0;
         statsTable.versatility = 0;
-        statsTable.corruption = 0;
         statsTable.GemIcon = "";
         statsTable.GemPos = "";
         statsTable.EnchantPos = "";
@@ -164,7 +167,6 @@ function NarciAPI_GetItemStats(itemLocation)
     local haste = stats["ITEM_MOD_HASTE_RATING_SHORT"] or 0;
     local mastery = stats["ITEM_MOD_MASTERY_RATING_SHORT"] or 0;
     local versatility = stats["ITEM_MOD_VERSATILITY"] or 0;
-    local corruption = stats["ITEM_MOD_CORRUPTION"] or 0;
 
     statsTable.prim = prim;
     statsTable.stamina = stamina;
@@ -172,8 +174,11 @@ function NarciAPI_GetItemStats(itemLocation)
     statsTable.haste = haste;
     statsTable.mastery = mastery;
     statsTable.versatility = versatility;
-    statsTable.corruption = corruption;
     statsTable.ilvl = ItemLevel;
+    statsTable.strength = stats["ITEM_MOD_STRENGTH_SHORT"] or 0;
+    statsTable.agility = stats["ITEM_MOD_AGILITY_SHORT"] or 0;
+    statsTable.intellect = stats["ITEM_MOD_INTELLECT_SHORT"] or 0;
+    statsTable.spirit = stats["ITEM_MOD_SPIRIT_SHORT"] or 0;
 
     --Calculate bonus from Gems and Enchants--
     local gemIndex = 1;         --BFA 1 gem for each item.

@@ -43,6 +43,7 @@ local CR_ConvertRatio = {      --Combat Rating number/percent
 
 Narci.ConvertRatio = CR_ConvertRatio;
 
+local PRIMARY_STAT_NAME = L["Primary Stat"];
 
 local function SetCombatRatingRatio()
     if not canaccessvalue(GetHaste()) then
@@ -246,14 +247,41 @@ local function DisplayComparison(key, name, number, baseNumber, ratio, CustomCol
     end
 end
 
+local WhiteTextColor = {0.92, 0.92, 0.92};
+
+local ShownLines;
+
+if addon.IS_FOREVER then
+    ShownLines = {
+        {key = "ilvl", name = STAT_AVERAGE_ITEM_LEVEL, color = {1, 0.82, 0}},
+        {key = "strength", name = SPELL_STAT1_NAME, color = WhiteTextColor},
+        {key = "agility", name = SPELL_STAT2_NAME, color = WhiteTextColor},
+        {key = "stamina", name = SPELL_STAT3_NAME, color = WhiteTextColor},
+        {key = "intellect", name = SPELL_STAT4_NAME, color = WhiteTextColor},
+        {key = "spirit", name = SPELL_STAT5_NAME, color = WhiteTextColor},
+    };
+else
+    ShownLines = {
+        {key = "ilvl", name = STAT_AVERAGE_ITEM_LEVEL, color = {1, 0.82, 0}},
+        {key = "prim", nameGetter = function() return PRIMARY_STAT_NAME; end, color = WhiteTextColor},
+        {key = "stamina", name = STAMINA_STRING, color = WhiteTextColor},
+        {key = "crit", name = STAT_CRITICAL_STRIKE},
+        {key = "haste", name = STAT_HASTE},
+        {key = "mastery", name = STAT_MASTERY},
+        {key = "versatility", name = STAT_VERSATILITY},
+    };
+end
+
+--COMPARISON_HEIGHT = 48 + 16 * #ShownLines;
+
 local function EmptyComparison()
-    DisplayComparison("ilvl", STAT_AVERAGE_ITEM_LEVEL);
-    DisplayComparison("prim", L["Primary Stat"]);
-    DisplayComparison("stamina", STAMINA_STRING);
-    DisplayComparison("crit", STAT_CRITICAL_STRIKE);
-    DisplayComparison("haste", STAT_HASTE);
-    DisplayComparison("mastery", STAT_MASTERY);
-    DisplayComparison("versatility", STAT_VERSATILITY);
+    for _, v in ipairs(ShownLines) do
+        if v.nameGetter then
+            DisplayComparison(v.key, v.nameGetter());
+        else
+            DisplayComparison(v.key, v.name);
+        end
+    end
 end
 
 local function UntruncateText(frame, fontstring)
@@ -269,7 +297,6 @@ end
 local HEART_LEVEL = 0;
 local CURRENT_SPEC = 1;
 local MAX_TIER = 5;
-local PRIMARY_STAT_NAME = L["Primary Stat"];
 local GetAllTierInfo = C_AzeriteEmpoweredItem.GetAllTierInfo;
 local GetPowerInfo = C_AzeriteEmpoweredItem.GetPowerInfo;
 local IsPowerSelected = C_AzeriteEmpoweredItem.IsPowerSelected;
@@ -507,13 +534,10 @@ function Narci_Comparison_SetComparison(itemLocation, itemButton)
     end
     frame.Label:SetText(itemSubType);
 
-    DisplayComparison("ilvl", STAT_AVERAGE_ITEM_LEVEL, stats.ilvl, baseStats.ilvl, nil, {1, 0.82, 0});
-    DisplayComparison("prim", PRIMARY_STAT_NAME, stats.prim, baseStats.prim, nil, {0.92, 0.92, 0.92});
-    DisplayComparison("stamina", STAMINA_STRING, stats.stamina, baseStats.stamina, CR_ConvertRatio.stamina, {0.92, 0.92, 0.92});
-    DisplayComparison("crit", STAT_CRITICAL_STRIKE, stats.crit, baseStats.crit, CR_ConvertRatio.crit);
-    DisplayComparison("haste", STAT_HASTE, stats.haste, baseStats.haste, CR_ConvertRatio.haste);
-    DisplayComparison("mastery", STAT_MASTERY, stats.mastery, baseStats.mastery, CR_ConvertRatio.mastery);
-    DisplayComparison("versatility", STAT_VERSATILITY, stats.versatility, baseStats.versatility, CR_ConvertRatio.versatility);
+    for _, v in ipairs(ShownLines) do
+        local k = v.key;
+        DisplayComparison(k, v.nameGetter and v.nameGetter() or v.name, stats[k], baseStats[k], CR_ConvertRatio[k], v.color);
+    end
 
     local iconPos;
     if stats.GemIcon and stats.GemPos then
@@ -778,6 +802,23 @@ NarciAPI.ConvertRatingToPercentage = ConvertRatingToPercentage;
 
 
 NarciEquipmentComparisonMixin = {};
+
+function NarciEquipmentComparisonMixin:OnLoad()
+    local lastObject;
+    for index, v in ipairs(ShownLines) do
+        local f = CreateFrame("Frame", nil, self, "NarciStatsComparisonTemplate");
+        local key = v.key;
+        self[key] = f;
+        if index == 1 then
+            f:SetPoint("TOPLEFT", self.ItemName, "BOTTOMLEFT", 0, -8);
+            f:SetPoint("RIGHT", self, "RIGHT", -14, 0);
+        else
+            f:SetPoint("TOPLEFT", lastObject, "BOTTOMLEFT", 0, -4);
+            f:SetPoint("TOPRIGHT", lastObject, "BOTTOMRIGHT", 0, -4);
+        end
+        lastObject = f;
+    end
+end
 
 function NarciEquipmentComparisonMixin:OnSizeChanged()
     self.Icon:SetWidth(self:GetHeight());
