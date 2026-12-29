@@ -1,8 +1,6 @@
-local TransmogDataProvider;
-do
-    local _, addon = ...
-    TransmogDataProvider = addon.TransmogDataProvider;
-end
+local _, addon = ...
+
+local TransmogDataProvider = addon.TransmogDataProvider;
 
 local Narci = Narci;
 
@@ -121,7 +119,7 @@ function NarciActorWeaponSlotMixin:OnLoad()
         self.inventoryText = INVTYPE_WEAPONOFFHAND;
     end
     local offset = 0.05;
-    local range = (1- offset)*14/24/2 ;
+    local range = (1- offset)*14/24/2;
     self.ItemIcon:SetTexCoord(offset, 1 - offset, 0.5 - range, 0.5 + range);
     for methodName, func in pairs(UnequipButtonScripts) do
         self.UnequipButton:SetScript(methodName, func);
@@ -130,6 +128,12 @@ function NarciActorWeaponSlotMixin:OnLoad()
     self:SetEmptyVisual(true);
     self:OnLeave();
     self:SetScript("OnLoad", nil);
+
+    -- Disable it on Forever since none of the items in the weapon browser exists.
+    if addon.IS_FOREVER then
+        self:SetScript("OnClick", nil);
+        self.Highlight:SetTexture(nil);
+    end
 end
 
 function NarciActorWeaponSlotMixin:OnClick(button)

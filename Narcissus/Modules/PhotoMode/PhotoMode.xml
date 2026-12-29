@@ -2890,13 +2890,13 @@
 											<Anchor point="BOTTOM" relativeKey="$parent" relativePoint="TOP" x="0" y="-4"/>
 										</Anchors>
 									</Frame>
-									<Frame inherits="NarciHotkeyNotificationTemplate">
+									<Frame inherits="NarciHotkeyNotificationTemplate" parentKey="MouseButton">
 										<Anchors>
 											<Anchor point="TOP" relativeKey="$parent" relativePoint="BOTTOM" x="0" y="0"/>
 										</Anchors>
 										<Scripts>
 											<OnLoad>
-												self:SetKey(nil, "MouseWheel", "Browse through IDs");
+												self:SetKey(nil, "MouseWheel", Narci.L["Browse Through ID"]);
 											</OnLoad>
 										</Scripts>
 									</Frame>

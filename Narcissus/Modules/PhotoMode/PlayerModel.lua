@@ -1209,7 +1209,8 @@ local function ModelAlphaLayerButton_OnClick(self)
 	if self.isOn then
 		parent.ButtonFrame:Show();
 		if not parent.lastSelectedButton then
-			parent.ButtonFrame.buttons[4]:Click();	--Model Mask
+			--Default Selection: Retail: Alpha Channel, Forever: Normal Model Color + Black Background
+			parent.ButtonFrame.buttons[#parent.ButtonFrame.buttons]:Click();
 		else
 			parent.lastSelectedButton:Click();
 		end
@@ -1289,10 +1290,11 @@ function Narci_LayerButton_OnLoad(self)
 		local buttons = {};
 
 		local function SelectButton(button)
-			button.Border:SetTexCoord(0.5, 1, 0, 1);
-			for i = 1, 4 do
-				if button ~= buttons[i] then
-					buttons[i].Border:SetTexCoord(0, 0.5, 0, 1);
+			for _, object in ipairs(buttons) do
+				if button == object then
+					object.Border:SetTexCoord(0.5, 1, 0, 1);
+				else
+					object.Border:SetTexCoord(0, 0.5, 0, 1);
 				end
 			end
 			self.lastSelectedButton = button;
@@ -1311,7 +1313,10 @@ function Narci_LayerButton_OnLoad(self)
 			LightsOut(true);
 		end
 
-		for i = 1, 4 do
+		-- The API "SetFogColor" we use to create an alpha channel (by making model pure white) doesn't work on Forever.
+		local modelFogSupported = not addon.IS_FOREVER;
+
+		for i = 1, (modelFogSupported and 4 or 3) do
 			local button = CreateFrame("Button", nil, ButtonFrame, "Narci_RoundButtonTemplate");
 			tinsert(buttons, button);
 			local r, g, b;
@@ -1334,7 +1339,7 @@ function Narci_LayerButton_OnLoad(self)
 			end
 			button.Color:SetColorTexture(r, g, b);
 
-			if i == 4 then
+			if i == 4 then -- Alpha Channel
 				button:SetScript("OnClick", LightsOutButton_OnClick);
 				button:SetScript("OnHide", function(button)
 					if button.isOn then
@@ -1348,7 +1353,7 @@ function Narci_LayerButton_OnLoad(self)
 		ButtonFrame.buttons = buttons;
 
 	end
-	
+
 	local Settings = self:GetParent();
 	if not Settings.LayerButtons then
 		Settings.LayerButtons = {};

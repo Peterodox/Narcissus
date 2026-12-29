@@ -296,6 +296,7 @@ L["Animation Tooltip"] = "浏览和搜索动画";
 L["Animation Variation"] = "子类型";
 L["Reset Slider"] = "重置为零";
 L["Available Count"] = "%d个可用";
+L["Browse Through ID"] = "浏览ID"; -- Support using mouse wheel on a numeric input box to adjust the number.
 
 --Spell Visual Browser--
 L["Visuals"] = "法术效果";

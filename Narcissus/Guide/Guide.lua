@@ -1,3 +1,5 @@
+local _, addon = ...
+
 NarciGuideMixin = {};
 
 local TutorialDB;     --NarcissusDB
@@ -189,7 +191,7 @@ Initialization:SetScript("OnEvent", function(self, event, ...)
         end
 
         --Spell Visual Browser
-        if ShouldShowGuideForModule("SpellVisualBrowser") then
+        if ShouldShowGuideForModule("SpellVisualBrowser") and not addon.IS_FOREVER then -- Most entries don't exist in Forever.
             BuildSpellVisualBrowserGuide();
         end
 
