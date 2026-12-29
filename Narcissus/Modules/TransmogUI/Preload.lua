@@ -111,7 +111,8 @@ if IS_FOREVER then
                 return Enum.TransmogOutfitSlotOption.Shield;
             elseif info.category == 19 then
                 return Enum.TransmogOutfitSlotOption.OffHand;
-            elseif info.category == 25 or info.category == 26 or info.category == 27 then
+            elseif info.category == 25 or info.category == 26 or info.category == 27 or info.category == 12 then
+                -- Bow/Gun/Crossbow/Wand
                 return Enum.TransmogOutfitSlotOption.RangedWeapon;
             elseif info.itemSubclass == 1 then
                 return Enum.TransmogOutfitSlotOption.ArmorCloth;
