@@ -81,23 +81,20 @@ end
 function UnequipButtonScripts.OnClick(self)
     local model = Narci:GetActiveActor();
     if model then
-        if not model.equippedWeapons then
-            model.equippedWeapons = {};
-        end
         if model.UndressSlot then
             if self.slotID == 16 then
-                model:EquipWeapon(0, 0, 1);
+                model:EquipWeapon(1, 0, 0);
                 model.equippedWeapons[1] = nil;
             else
-                model:EquipWeapon(0, 0, 2);
+                model:EquipWeapon(2, 0, 0);
                 model.equippedWeapons[2] = nil
             end
         elseif model.UnequipItems then
             if self.slotID == 16 then
-                model:EquipWeapon(111532, 0, 1);
+                model:EquipWeapon(1, 111532, 0);
                 model.equippedWeapons[1] = nil;
             else
-                model:EquipWeapon(130105, 0, 2);
+                model:EquipWeapon(2, 130105, 0);
                 model.equippedWeapons[2] = nil;
             end
         end
@@ -128,12 +125,6 @@ function NarciActorWeaponSlotMixin:OnLoad()
     self:SetEmptyVisual(true);
     self:OnLeave();
     self:SetScript("OnLoad", nil);
-
-    -- Disable it on Forever since none of the items in the weapon browser exists.
-    if addon.IS_FOREVER then
-        self:SetScript("OnClick", nil);
-        self.Highlight:SetTexture(nil);
-    end
 end
 
 function NarciActorWeaponSlotMixin:OnClick(button)
@@ -223,6 +214,27 @@ function NarciPhotoModeWeaponFrameMixin:OnLoad()
     self:SetScript("OnLoad", nil);
     self.OnLoad = nil;
     NarciPhotoModeBar_OnLoad(self);
+
+    -- Disable Weapon Browser on Forever.
+    -- Show 3 buttons to switch between Melee/Ranged/Unarmed.
+    if addon.IS_FOREVER then
+        self.MainHandSlot:Hide();
+        self.OffHandSlot:Hide();
+        self.weaponSwitchButtons = {};
+        for i = 1, 3 do
+            local button = CreateFrame("Button", nil, self, "Narci_PhotoModeWeaponSwitchTemplate");
+            self.weaponSwitchButtons[i] = button;
+            local waeponSetID = i; ---@type PhotoModeWeaponSetID
+            button:SetID(waeponSetID);
+            button:OnLoad();
+            if i == 1 then
+                button:SetPoint("LEFT", self, "LEFT", 25, 0);
+            else
+                local gap = 9 * 34/64;
+                button:SetPoint("LEFT", self.weaponSwitchButtons[i - 1], "RIGHT", gap, 0);
+            end
+        end
+    end
 end
 
 function NarciPhotoModeWeaponFrameMixin:SetItemInfo(id, slot, databaseName, overrideSheathStatus)
@@ -296,7 +308,7 @@ function NarciPhotoModeWeaponFrameMixin:SetItemFromActor(actor)
                     self.OffHandSlot:SetSlotInfo(itemID, name, icon);
                 end
             end
-            
+
         else
             local weapons = actor.equippedWeapons;
             if weapons then
@@ -326,6 +338,7 @@ function NarciPhotoModeWeaponFrameMixin:SetItemFromActor(actor)
         end
 
         self:UpdateSheathButton(actor);
+        self:UpdateWeaponSetSelection(actor);
     end
 end
 
@@ -357,4 +370,82 @@ function NarciPhotoModeWeaponFrameMixin:ToggleSheathButton()
     self.SheathButton:Enable();
     self.SheathButton.Icon:SetTexCoord(0.5, 1, 0, 1);
     self.SheathButton.isOn = true;
+end
+
+function NarciPhotoModeWeaponFrameMixin:UpdateWeaponSetSelection(actor)
+    if not self.weaponSwitchButtons then return; end
+
+    if actor:IsObjectType("DressUpModel") then
+        for id, button in ipairs(self.weaponSwitchButtons) do
+            button:SetSelected(id == actor.weaponSetID);
+            button:Enable();
+            button:SetAlpha(1);
+        end
+    else -- Weapon Switch is not usable for NPC models
+        for id, button in ipairs(self.weaponSwitchButtons) do
+            button:SetSelected(false);
+            button:Disable();
+            button:SetAlpha(0.5);
+        end
+    end
+end
+
+
+NarciPhotoModeWeaponSwitchMixin = {};
+
+function NarciPhotoModeWeaponSwitchMixin:OnLoad()
+    local file = "Interface/AddOns/Narcissus/Art/Modules/PhotoMode/ModelControl/WeaponSetSwitch";
+    self.Border:SetTexture(file);
+    self.Highlight:SetTexture(file);
+    self.Highlight:SetTexCoord(86/256, 168/256, 0, 0.5);
+    self.Icon:SetTexture(file);
+    if self:GetID() == 3 then
+        self.Icon:SetTexCoord(216/256, 1, 0, 24/128);
+    elseif self:GetID() == 2 then
+        self.Icon:SetTexCoord(216/256, 1, 28/128, 52/128);
+    else
+        self.Icon:SetTexCoord(216/256, 1, 56/128, 80/128);
+    end
+    self.Icon:SetVertexColor(0.8, 0.8, 0.8);
+    self:UpdateVisual();
+end
+
+function NarciPhotoModeWeaponSwitchMixin:OnEnter()
+    local tooltipText;
+    local weaponSetID = self:GetID(); ---@type PhotoModeWeaponSetID
+    if weaponSetID == 1 then
+        tooltipText = Narci.L["Show Melee Weapon"];
+    elseif weaponSetID == 2 then
+        tooltipText = Narci.L["Show Ranged Weapon"];
+    elseif weaponSetID == 3 then
+        tooltipText = Narci.L["Hide Weapon"];
+    end
+    NarciTooltip:NewText(self, tooltipText, nil, nil, 1);
+    self.Icon:SetVertexColor(1, 1, 1);
+end
+
+function NarciPhotoModeWeaponSwitchMixin:OnLeave()
+    NarciTooltip:HideTooltip();
+    self.Icon:SetVertexColor(0.8, 0.8, 0.8);
+end
+
+function NarciPhotoModeWeaponSwitchMixin:OnClick()
+    local model = Narci:GetActiveActor();
+    if model then
+        model:SetActiveWeaponSet(self:GetID());
+        self:GetParent():UpdateWeaponSetSelection(model);
+    end
+end
+
+function NarciPhotoModeWeaponSwitchMixin:SetSelected(selected)
+    self.selected = selected;
+    self:UpdateVisual();
+end
+
+function NarciPhotoModeWeaponSwitchMixin:UpdateVisual()
+    if self.selected then
+        self.Border:SetTexCoord(0, 82/256, 0, 0.5);
+    else
+        self.Border:SetTexCoord(0, 82/256, 0.5, 1);
+    end
 end
