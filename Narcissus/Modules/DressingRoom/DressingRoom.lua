@@ -1604,8 +1604,9 @@ local function DressingRoomOverlayFrame_Initialize()
 
     hooksecurefunc("DressUpFrame_Show", SetSelectionModule.DressUpFrame_Show);
 
-
-
+    -- Fix Dressing Room Minimize/Maximize button gone issue:
+    local buttonSize = addon.IS_FOREVER and 28 or 24;
+    DressUpFrame.MaximizeMinimizeFrame:SetSize(buttonSize, buttonSize);
 
     return true
 end
