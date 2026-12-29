@@ -463,8 +463,10 @@ do
         setupFunc = function(self)
             self.Label2 = self:CreateFontString(nil, "OVERLAY", "NarciFontMedium13");
             SetFontStringColor(self.Label2);
-            self.Label2:SetText("Infamous Dressing Room Bottom Bar™ Bug Finder");
-            self.Label2:SetPoint("LEFT", self.Label, "RIGHT", 0, 0);
+            self.Label2:SetJustifyH("LEFT");
+            self.Label2:SetSpacing(2);
+            self.Label2:SetText("From Infamous Dressing Room Bottom Bar™ Bug Finder\nto trusted Coding Partner");
+            self.Label2:SetPoint("TOPLEFT", self.Label, "TOPRIGHT", 0, 0);
 
             self.AltText = self:CreateFontString(nil, "OVERLAY", "NarciFontMedium13");
             SetFontStringColor(self.AltText);
