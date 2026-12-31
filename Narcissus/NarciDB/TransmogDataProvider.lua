@@ -309,7 +309,9 @@ local function Forever_ParseCustomSetSlashCommand(msg)
 end
 
 function DataProvider.ParseCustomSetSlashCommand(msg)
-    if addon.IS_FOREVER then
+    -- 2026.12.31: "Invalid custom set" issue has made it to Retail with 12.1.7.
+    -- So we extent our fix to retail.
+    if true or addon.IS_FOREVER then
         return Forever_ParseCustomSetSlashCommand(msg);
     else
         return TransmogUtil.ParseCustomSetSlashCommand(msg);
