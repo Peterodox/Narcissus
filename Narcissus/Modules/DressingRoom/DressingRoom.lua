@@ -1608,6 +1608,21 @@ local function DressingRoomOverlayFrame_Initialize()
     local buttonSize = addon.IS_FOREVER and 28 or 24;
     DressUpFrame.MaximizeMinimizeFrame:SetSize(buttonSize, buttonSize);
 
+    -- Fix custom set slash command check issue. Forever bug made it to Retail.
+    SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.TRANSMOG_CUSTOM_SET, SLASH_COMMAND_CATEGORY.TRANSMOG, function(msg)
+        if InCombatLockdown() then
+            DEFAULT_CHAT_FRAME:AddMessage(ERR_NOT_IN_COMBAT, 1, 0.125, 0.125);
+            return;
+        end
+        local itemTransmogInfoList = addon.TransmogDataProvider.Forever_ParseCustomSetSlashCommand(msg);
+        if itemTransmogInfoList then
+            local showCustomSetDetails = true;
+            DressUpItemTransmogInfoList(itemTransmogInfoList, showCustomSetDetails);
+        else
+            DEFAULT_CHAT_FRAME:AddMessage(TRANSMOG_CUSTOM_SET_LINK_INVALID, 1, 0.125, 0.125);
+        end
+    end);
+
     return true
 end
 

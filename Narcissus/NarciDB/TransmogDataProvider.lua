@@ -307,6 +307,7 @@ local function Forever_ParseCustomSetSlashCommand(msg)
 
     return itemTransmogInfoList;
 end
+DataProvider.Forever_ParseCustomSetSlashCommand = Forever_ParseCustomSetSlashCommand;
 
 function DataProvider.ParseCustomSetSlashCommand(msg)
     -- 2026.12.31: "Invalid custom set" issue has made it to Retail with 12.1.7.
