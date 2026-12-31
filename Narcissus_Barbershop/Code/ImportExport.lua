@@ -590,6 +590,12 @@ local function ArePlayerRaceIDMatched(id1, id2)
     elseif (id1 == 84 or id1 == 85) and (id2 == 84 or id2 == 85) then
         --Earthen Factions
         return true
+    elseif (id1 == 86 or id1 == 91) and (id2 == 86 or id2 == 91) then
+        --Haranir Factions
+        return true
+    elseif (id1 == 95 or id1 == 96) and (id2 == 95 or id2 == 96) then
+        --Skyborne Factions
+        return true
     elseif (id1 == 1 or id1 == 22) and (id2 == 1 or id2 == 22) then
         --Human/Worgen
         return false, true
