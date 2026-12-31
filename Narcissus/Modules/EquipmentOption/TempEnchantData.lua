@@ -105,6 +105,24 @@ if addon.IS_FOREVER then
             {25118, 20745, 2624},   -- Minor Mana Oil
             {25117, 20744, 2623},   -- Minor Wizard Oil
             {3594, 3824, 25},       -- Shadow Oil
+
+            -- Mage: Scroll of Imbue...
+            {1302310, 277502, 8718, 2},    -- Precision
+            {1302312, 277501, 8717, 2},    -- Greater Frost
+            {1302311, 277500, 8716, 2},    -- Greater Flame
+            --{1295720, 277503, 8700, 2},    -- Spellbreak (Seems to be an outlier)
+            {1302308, 277498, 8715, 2},    -- Manablade
+            {1302306, 277494, 8711, 2},    -- Accuracy
+            {1302304, 277497, 8713, 2},    -- Flame
+            {1302307, 277495, 8712, 2},    -- Quickening
+            {1302305, 277496, 8714, 2},    -- Balefrost
+            {1302217, 277486, 8708, 2},    -- Striking
+            {1302283, 277485, 8709, 2},    -- Frost
+            {1302227, 277489, 8707, 2},    -- Spark
+            {1302284, 277488, 8710, 2},    -- Iceknife
+            {1302219, 277487, 8706, 2},    -- Baleflame
+            {1296225, 275067, 8698, 2},    -- Chillknife
+            {1295720, 274947, 8700, 2},    -- Lesser Flame
         },
     };
 end
